@@ -7,30 +7,30 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
- * Êı¾İ¿â²Ù×÷¼¯ºÏ
+ * æ•°æ®åº“æ“ä½œé›†åˆ
  * @author huzhp
  *
  */
 public class DBUtil {
 	/**
-	 * Êı¾İ¿âÓÃ»§Ãû
+	 * æ•°æ®åº“ç”¨æˆ·å
 	 */
-	private static final String USERNAME = "root";
+	private static final String USERNAME = System.getenv("PLAYCARD_DB_USER");
 
 	/**
-	 * Êı¾İ¿âÃÜÂë
+	 * æ•°æ®åº“å¯†ç 
 	 */
-	private static final String PASSWORD = "root";
+	private static final String PASSWORD = System.getenv("PLAYCARD_DB_PASSWORD");
 
 	/**
-	 * Çı¶¯ĞÅÏ¢
+	 * é©±åŠ¨ä¿¡æ¯
 	 */	
 	private static final String DRIVER = "com.mysql.jdbc.Driver";
 
 	/**
-	 * Êı¾İ¿âµØÖ·
+	 * æ•°æ®åº“åœ°å€
 	 */
-	private static final String URL = "jdbc:mysql://localhost:3306/ddzdb";
+	private static final String URL = System.getenv("PLAYCARD_DB_URL");
 	
 	private Connection connection;
 	private Statement stat;
@@ -42,13 +42,13 @@ public class DBUtil {
 	private String oyhers;
 	
 	/**
-	 * Á´½ÓÊı¾İ¿â
+	 * é“¾æ¥æ•°æ®åº“
 	 */
 	public DBUtil(){
 		// TODO Auto-generated constructor stub
 		try{
 			Class.forName(DRIVER);
-			System.out.println("Êı¾İ¿âÁ¬½Ó³É¹¦£¡");
+			System.out.println("æ•°æ®åº“è¿æ¥æˆåŠŸï¼");
 
 		}catch(Exception e){
 			e.printStackTrace();
@@ -56,12 +56,15 @@ public class DBUtil {
 	}
 	
 	/**
-	 * µÃµ½conn
+	 * å¾—åˆ°conn
 	 * @return
 	 */
 	public Connection getConnection(){
 		try {
-			connection = DriverManager.getConnection(URL, USERNAME, PASSWORD);
+			if (URL == null || USERNAME == null || PASSWORD == null || PASSWORD.isEmpty()) {
+                throw new IllegalStateException("Configure PLAYCARD_DB_URL, PLAYCARD_DB_USER and PLAYCARD_DB_PASSWORD");
+            }
+            connection = DriverManager.getConnection(URL, USERNAME, PASSWORD);
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -70,7 +73,7 @@ public class DBUtil {
 	}
 	
 	/**
-	 * ²éÑ¯ÓÃ»§ÃÜÂë
+	 * æŸ¥è¯¢ç”¨æˆ·å¯†ç 
 	 * @param username
 	 * @return
 	 */
