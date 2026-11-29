@@ -1,10 +1,12 @@
 package action;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Properties;
 
 import db.DBQuery;
 import util.FileUtil;
+import util.PasswordHash;
 
 /**
  * 实现登陆功能
@@ -47,53 +49,21 @@ public class LoginAction {
 		// TODO Auto-generated method stub
 		boolean check = false;
 
-		{
-		// /******************************************* 采用数据库
-		// **********************************************/
-//		try {
-//			DBQuery userquery = new DBQuery(this.username);
-//			String pass = userquery.getPassword();
-//			if (pass.equals(this.password)) {
-//				check = true;
-//			}
-//		} catch (Exception e) {
-//			// TODO Auto-generated catch block
-//			e.printStackTrace();
-//		}
-		}
+		synchronized (FileUtil.class) {
+			userPro = new Properties();
+			file = new File("User.properties");
+			FileUtil.loadPro(userPro, file);
 
-		{
-		// /*******************************************采用文件********************************************/
-		//
-		 /*验证用户名和密码*/
-		 userPro = new Properties();
-		 String filename = "User.properties";
-		 file = new File("User.properties");
-		 FileUtil.loadPro(userPro, file);
-		
-		 /**
-		 *如果文件不存在，创建
-		 *如果文件存在则查找
-		 */
-		 if(file.length() != 0)
-		 {
-		 if(userPro.containsKey(this.getUsername()))
-		 {
-		 if((this.password).equals(userPro.getProperty(this.getUsername())))
-		 {
-		 check = true;
-		 }else{
-		 //密码错误
-		 check = false;
-		 }
-		 }else{
-		 //用户名不存在
-		 check = false;
-		 }
-		 }else{
-		 //用户名不存在
-		 check = false;
-		 }
+			String storedPassword = userPro.getProperty(this.getUsername());
+			check = PasswordHash.matches(this.password, storedPassword);
+			if (check && PasswordHash.isLegacy(storedPassword)) {
+				userPro.setProperty(this.getUsername(), PasswordHash.create(this.password));
+				try {
+					FileUtil.storePro(userPro, file);
+				} catch (IOException e) {
+					System.err.println("Could not upgrade the local password file.");
+				}
+			}
 		}
 		return check;
 	}

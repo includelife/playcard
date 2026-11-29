@@ -30,6 +30,7 @@ import javax.swing.border.EmptyBorder;
 import db.DBQuery;
 import db.DBWrite1;
 import util.FileUtil;
+import util.PasswordHash;
 
 /**
  * 注册界面
@@ -191,24 +192,26 @@ public class RegisFrame extends JFrame {
 //		});
 						
 //  /************************************采用文件******************************************************/				
-				Properties userPro = new Properties();
-				File file = new File("User.properties");
-				FileUtil.loadPro(userPro, file);
-				
-				scorePro = new Properties();
-				scorefile = new File("Score.properties");
-				FileUtil.loadPro(scorePro, scorefile);
-				
-				// 判断用户名是否在普通用户中已存在
-				if (u_name.length() != 0) {
-					
-					if (userPro.containsKey(u_name)) {
-						newLabel.setText("用户名已存在!");
+				synchronized (FileUtil.class) {
+					Properties userPro = new Properties();
+					File file = new File("User.properties");
+					FileUtil.loadPro(userPro, file);
+
+					scorePro = new Properties();
+					scorefile = new File("Score.properties");
+					FileUtil.loadPro(scorePro, scorefile);
+
+					// 判断用户名是否在普通用户中已存在
+					if (u_name.length() != 0) {
+
+						if (userPro.containsKey(u_name)) {
+							newLabel.setText("用户名已存在!");
+						} else {
+							isPassword(userPro, file, u_name, u_pwd, u_pwd_ag);
+						}
 					} else {
-						isPassword(userPro, file, u_name, u_pwd, u_pwd_ag);
+						newLabel.setText("用户名不能为空！");
 					}
-				} else {
-					newLabel.setText("用户名不能为空！");
 				}
 			}
 			
@@ -216,11 +219,10 @@ public class RegisFrame extends JFrame {
 					File file, String u_name, String u_pwd, String u_pwd_ag) {
 				if (u_pwd.equals(u_pwd_ag)) {
 					if (u_pwd.length() != 0) {
-						userPro.setProperty(u_name, u_pwd_ag);
+						userPro.setProperty(u_name, PasswordHash.create(u_pwd_ag));
 						scorePro.setProperty(u_name, "0");
 						try {
-							userPro.store(new FileOutputStream(file),
-									"created by huzhp");
+							FileUtil.storePro(userPro, file);
 							scorePro.store(new FileOutputStream(scorefile), "stored the scores");
 							JOptionPane.showMessageDialog(contentPane, "恭喜你，注册成功！");
 						} catch (FileNotFoundException e1) {

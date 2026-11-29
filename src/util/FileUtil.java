@@ -3,6 +3,10 @@ package util;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -30,8 +34,8 @@ public class FileUtil {
 				e.printStackTrace();
 			}
 		}
-		try {
-			pro.load(new FileInputStream(file));
+		try (FileInputStream input = new FileInputStream(file)) {
+			pro.load(input);
 		} catch (FileNotFoundException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -41,6 +45,20 @@ public class FileUtil {
 		}
 	}
 	
+	public static void storePro(Properties properties, File file) throws IOException {
+		Path target = file.toPath().toAbsolutePath();
+		Path temporary = Files.createTempFile(target.getParent(), ".accounts-", ".tmp");
+		try {
+			try (OutputStream output = Files.newOutputStream(temporary)) {
+				properties.store(output, null);
+			}
+			Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE,
+					StandardCopyOption.REPLACE_EXISTING);
+		} finally {
+			Files.deleteIfExists(temporary);
+		}
+	}
+
 	/**
 	 * 获取系统时间
 	 * @return
