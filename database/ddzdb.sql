@@ -36,8 +36,6 @@ CREATE TABLE `score` (
 
 LOCK TABLES `score` WRITE;
 /*!40000 ALTER TABLE `score` DISABLE KEYS */;
-INSERT INTO `score` VALUES (1,'huzhp','23');
-INSERT INTO `score` VALUES (3,'admin','100');
 /*!40000 ALTER TABLE `score` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -60,9 +58,6 @@ CREATE TABLE `userinfo` (
 
 LOCK TABLES `userinfo` WRITE;
 /*!40000 ALTER TABLE `userinfo` DISABLE KEYS */;
-INSERT INTO `userinfo` VALUES (1,'huzhp','12345','hello');
-INSERT INTO `userinfo` VALUES (3,'admin','12345',NULL);
-INSERT INTO `userinfo` VALUES (4,'admin2','123',NULL);
 /*!40000 ALTER TABLE `userinfo` ENABLE KEYS */;
 UNLOCK TABLES;
 
