@@ -4,7 +4,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.PreparedStatement;
 
 /**
  * 实现查询功能的封装
@@ -56,18 +56,14 @@ public class DBQuery {
 		try{
 			Class.forName(DRIVER).newInstance();//注册驱动程序类
 			String dburl = URL;
-			Connection conn = DriverManager.getConnection(URL, USERNAME, PASSWORD);
-			Statement stat = conn.createStatement();
+			conn = DriverManager.getConnection(URL, USERNAME, PASSWORD);
+
 			
-//			String command2 = "SELECT COUNT(userName) FROM userinfo WHERE userName="+"'"+name+"'";
-//			System.out.println(command2);
-//			ResultSet rs2 = stat.executeQuery(command2);
-//			this.count = rs2.getInt(1);
 //			System.out.println(this.count);
 			
-			String command = "SELECT passWord FROM userinfo WHERE userName="+"'"+name+"'";
-			System.out.println(command);
-			ResultSet rs = stat.executeQuery(command);	
+			PreparedStatement stat = conn.prepareStatement("SELECT passWord FROM userinfo WHERE userName = ?");
+			stat.setString(1, name);
+			ResultSet rs = stat.executeQuery();
 			while(rs.next())
 			{
 				this.password = rs.getString("passWord");							
@@ -118,12 +114,11 @@ public class DBQuery {
 		try{
 			Class.forName(DRIVER).newInstance();//注册驱动程序类
 			String dburl = URL;
-			Connection conn = DriverManager.getConnection(URL, USERNAME, PASSWORD);
-			Statement stat = conn.createStatement();			
+			conn = DriverManager.getConnection(URL, USERNAME, PASSWORD);
 			
-			String command = "SELECT score FROM score WHERE userName="+"'"+name+"'";
-			System.out.println(command);
-			ResultSet rs = stat.executeQuery(command);	
+			PreparedStatement stat = conn.prepareStatement("SELECT score FROM score WHERE userName = ?");
+			stat.setString(1, name);
+			ResultSet rs = stat.executeQuery();
 			while(rs.next())
 			{
 				this.score = rs.getString("score");							
