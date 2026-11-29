@@ -3,7 +3,7 @@ package db;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.PreparedStatement;
 
 /**
  * 实现删除数据库表记录功能的封装
@@ -55,11 +55,14 @@ public class DBDelete {
 			String dburl = URL;
 			conn = DriverManager.getConnection(URL, USERNAME, PASSWORD);
 
-			Statement stat = conn.createStatement();
-			String command = "DELETE FROM userinfo WHERE userName='"+name+"'";
-			stat.executeUpdate(command);
-			String command2 = "DELETE FROM score WHERE userName='"+name+"'";
-			stat.executeUpdate(command2);
+			try (PreparedStatement stat = conn.prepareStatement("DELETE FROM userinfo WHERE userName = ?")) {
+				stat.setString(1, name);
+				stat.executeUpdate();
+			}
+			try (PreparedStatement stat = conn.prepareStatement("DELETE FROM score WHERE userName = ?")) {
+				stat.setString(1, name);
+				stat.executeUpdate();
+			}
 		}
 		catch(ClassNotFoundException e)	//可能由Class.forName抛出
 		{

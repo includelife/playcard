@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.PreparedStatement;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -63,20 +63,24 @@ public class DBWrite1 {
 		{
 			Class.forName(DRIVER).newInstance();
 			String dburl = URL;
-			Connection conn = DriverManager.getConnection(URL, USERNAME, PASSWORD);
-			Statement stat = conn.createStatement();
+			conn = DriverManager.getConnection(URL, USERNAME, PASSWORD);
+
 			/**
 			 * 插入用户名和密码
 			 */
-			String command = "INSERT INTO userinfo(userName,passWord) VALUES('"+name+"','"+pass+"')";
-			stat.executeUpdate(command);
-			System.out.println(command);
+			try (PreparedStatement stat = conn.prepareStatement("INSERT INTO userinfo(userName,passWord) VALUES (?, ?)")) {
+				stat.setString(1, name);
+				stat.setString(2, pass);
+				stat.executeUpdate();
+			}
 			/**
 			 * 插入用户名和分数
 			 */
-			String command2 = "INSERT INTO score(userName,score) VALUES('"+name+"','"+"100"+"')";
-			stat.executeUpdate(command2);
-			System.out.println(command2);
+			try (PreparedStatement stat = conn.prepareStatement("INSERT INTO score(userName,score) VALUES (?, ?)")) {
+				stat.setString(1, name);
+				stat.setString(2, "100");
+				stat.executeUpdate();
+			}
 
 		}
 		catch(ClassNotFoundException e)	//可能由Class.forName抛出

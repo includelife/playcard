@@ -3,7 +3,7 @@ package db;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.PreparedStatement;
 
 /**
  * 实现更新数据库表功能的封装
@@ -54,10 +54,13 @@ public class DBUpdate {
 		{
 			Class.forName(DRIVER).newInstance();//注册驱动程序类
 			String dburl = URL;
-			Connection conn = DriverManager.getConnection(URL, USERNAME, PASSWORD);
-			Statement stat = conn.createStatement();
-			String command = "UPDATE score SET score='"+score+"' WHERE userName="+"'"+name+"'";
-			stat.executeUpdate(command);
+			conn = DriverManager.getConnection(URL, USERNAME, PASSWORD);
+
+			try (PreparedStatement stat = conn.prepareStatement("UPDATE score SET score = ? WHERE userName = ?")) {
+				stat.setString(1, score);
+				stat.setString(2, name);
+				stat.executeUpdate();
+			}
 		}
 		catch(ClassNotFoundException e)	//可能由Class.forName抛出
 		{
