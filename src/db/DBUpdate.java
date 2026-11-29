@@ -25,7 +25,7 @@ public class DBUpdate {
 	/**
 	 * 驱动信息
 	 */	
-	private static final String DRIVER = "com.mysql.jdbc.Driver";
+	private static final String DRIVER = "com.mysql.cj.jdbc.Driver";
 
 	/** 
 	 * 数据库地址
